@@ -258,7 +258,9 @@ h1{color:#4b3223;font-weight:700;letter-spacing:-.03em}
 .kind button{height:42px;border:1.5px solid #dcc9a8;border-radius:4px;background:#fffaf0;color:#7a654c;font-weight:700;font-size:14px;cursor:pointer}
 .kind button.on{background:linear-gradient(135deg,#ce7d39,#ae541f 70%,#944117);border-color:#ae541f;color:#fff2d9}
 .sheet tr.refh td{padding-top:18px;color:#ad551c;font-weight:800;font-size:15px;border-bottom:2px solid #ad551c}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two .share{margin-top:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.share small{display:block;font-size:11px;font-weight:400;opacity:.8;margin-top:1px}
+#doText,#doShare{height:62px;line-height:1.2}.two .share{margin-top:8px}
 .pills.at .pill.on[data-v="불안정해 보임"],.pills.at .pill.on[data-v="집중을 못함"]{background:#9a9188;border-color:#9a9188;color:#fff}
 .tag.tg{background:#fff;color:#7a6f64;border:1px solid #c9bfb2}
 .pills.pos .pill[data-v="주방"].on{background:#4b3223;border-color:#4b3223}
@@ -651,7 +653,7 @@ const condOf=p=>{const ok=CHECKS.filter(([k])=>p.checks[k]),no=CHECKS.filter(([k
 function rows(p,kind='면접'){
   const lang=LANG.filter(([k])=>p.lang&&p.lang[k]).map(([k,t])=>`${t} ${p.lang[k]}`).join(' / ');
   return [
-    ['매장',p.store&&p.store+' 매장'],['이름',p.name],['연락처',tel(p.phone)],['이메일',p.email],['등록증번호',p.reg],['계좌',acctOf(p)],
+    ['매장',p.store&&p.store+' 매장'],['이름',p.name],['등록증번호',p.reg],['연락처',tel(p.phone)],['이메일',p.email||'미입력'],['계좌',acctOf(p)||'미입력'],
     ['사는 곳',p.addr&&p.addr+(p.commute?` (출퇴근 ${p.commute})`:'')],['가능한 포지션',p.position],
     ...(kind==='입사'?[['입사일',p.joinDate]]:kind==='입사 대기'?[['입사 예정일',p.joinDate]]:[['진행 상태',p.status]]),['세금/보험',p.tax],
     [REF,''],
@@ -687,11 +689,12 @@ function drawSheet(){
   <h2>${esc(p.name||'(이름 없음)')}</h2><span style="color:var(--mute);font-size:13px">${TITLE[kind]} 미리보기 · 면접일은 공유에 안 들어가요</span>
   <table>${R.map(([k,v])=>k===REF?`<tr class="refh"><td colspan="2">참고 정보</td></tr>`:`<tr><td>${k}</td><td style="white-space:pre-line">${esc(v)}</td></tr>`).join('')}</table>
   ${keys.length?`<div class="thumbs">${keys.map(k=>`<figure><img src="${urlOf(p.img[k])}" alt="${PNAME[k]}"><figcaption>${PNAME[k]} · ${kb(p.img[k])}</figcaption></figure>`).join('')}</div>`:''}
-  <button class="share" id="doShare">정보 + 사진 같이 공유</button>
+  <div class="two"><button class="share" id="doText">① 텍스트 공유<small>카톡에서 검색돼요</small></button><button class="share" id="doShare">② 이미지 공유<small>정보카드 + 서류사진</small></button></div>
   <div class="two"><button class="share ghost" id="doCopy">텍스트만 복사</button><button class="share ghost" id="doMail">이메일 작성</button></div>
   ${saved?'<button class="share del" id="doDel">이 면접 삭제</button>':''}`;
   $('sheet').querySelector('.kind').onclick=e=>{const b=e.target.closest('button');if(b){kind=b.dataset.k;drawSheet()}};
   $('doShare').onclick=()=>doShare(p);
+  $('doText').onclick=()=>shareTextOnly(p);
   $('doCopy').onclick=()=>copy(shareText(p,kind));
   $('doMail').onclick=()=>{
     const sub=`[${TITLE[kind]}] ${p.name||''}${p.store?' ('+p.store+')':''}`;
@@ -726,8 +729,14 @@ function infoCard(p){
       y+=l.length*LH+26;
     }
     
+    {const d=new Date(p.updated||Date.now());g.fillStyle='#9b8469';g.font=`400 22px ${font}`;g.fillText(`기록 ${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())} · 근무 조건 안내 확인용`,PAD,H-40)}
     c.toBlob(b=>ok(b),'image/jpeg',.82);
   });
+}
+async function shareTextOnly(p){
+  const text=shareText(p,kind);
+  try{if(navigator.share){await navigator.share({text});return}}catch(e){if(e.name==='AbortError')return}
+  copy(text);
 }
 async function doShare(p){
   const text=shareText(p,kind);
