@@ -319,6 +319,14 @@ h1{font-size:20px;margin:3px 0 0}
 .b1{flex:1}.b2{flex:1.2;border:1.5px solid #ad551c;background:#fff6ea;color:#ad551c;border-radius:4px}.b2.done{background:#ad551c;color:#fff2d9}.b3{flex:2.2;gap:8px}
 .nt{display:block;font-style:normal;font-size:12.5px;color:#ad551c;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .add{height:50px;font-size:16px}
+body.home header.top{display:none}
+body.home #vHome{padding-top:max(14px,env(safe-area-inset-top))}
+button.obj{display:block;width:100%;border:0;background:none;padding:0;cursor:pointer;font:inherit}
+button.obj .frame{transition:transform .25s}
+button.obj:active .frame{transform:translate(-50%,-52%) rotateX(4deg) rotateY(-12deg) rotateZ(3deg) scale(.95)}
+button.obj:focus-visible{outline:2px solid #a65320;outline-offset:2px;border-radius:6px}
+.leather .plus{position:absolute;right:8px;top:6px;font-style:normal;font-size:22px;font-weight:300;color:#ffedca;line-height:1}
+.obj .tap{position:absolute;left:0;right:0;bottom:-2px;text-align:center;font-style:normal;font-size:11px;font-weight:700;letter-spacing:.08em;color:#ad551c}
 .item{padding:11px 14px}.av{width:42px;height:42px}.item b{font-size:16px}.item span{font-size:12.5px}
 .hero{padding:10px 0 0}.hero h2{font-size:28px;margin:8px 0 6px}.hero p{font-size:12px;line-height:1.7}.obj{height:170px}
 .frame{width:110px;height:118px;border-width:12px}.plinth{width:150px;height:28px;bottom:16px}
@@ -337,7 +345,7 @@ h1{font-size:20px;margin:3px 0 0}
 @media(max-width:420px){header.top{padding-left:14px}.eb{font-size:8.5px}.hbtn{padding:9px 12px;font-size:13.5px}.view{padding-left:10px;padding-right:10px}.row,.blk,.chk{padding:10px 14px}.row label{width:86px;font-size:14px}.row input{font-size:16px}.pill{font-size:13.5px;padding:7px 12px}.lv{font-size:11.5px}.chk b{font-size:14.5px}.chk span{font-size:12px}.opt b{font-size:14.5px}}
 </style>
 </head>
-<body>
+<body class="home">
 
 <header class="top">
   <div>
@@ -353,7 +361,7 @@ h1{font-size:20px;margin:3px 0 0}
 <section class="view on" id="vHome">
   <div class="hero">
     <div><span class="ey">INTERVIEW ATELIER</span><h2>사람을 보는 기준,<br><em>면접의 품격.</em></h2><p>달별로 면접을 기록하고,<br>필요한 순간 바로 꺼내 공유하세요.</p></div>
-    <div class="obj" aria-hidden="true"><div class="frame"><div class="leather"><span>INTERVIEW</span></div></div><div class="plinth"></div></div>
+    <button type="button" class="obj" id="homeAdd" aria-label="새 면접 입력"><div class="frame"><div class="leather"><span>INTERVIEW</span><i class="plus">＋</i></div></div><div class="plinth"></div><em class="tap">눌러서 면접 입력</em></button>
   </div>
   <div class="lbl" style="margin-top:10px">월 별 면 접 기 록</div>
   <div class="yr"><button id="yPrev" aria-label="이전 해">‹</button><b id="yLabel"></b><button id="yNext" aria-label="다음 해">›</button></div>
@@ -534,6 +542,7 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clear
 
 function show(v){
   for(const s of ['vHome','vList','vForm'])$(s).classList.toggle('on',s===v);
+  document.body.classList.toggle('home',v==='vHome');
   $('bar').classList.toggle('on',v==='vForm');
   $('hShare').hidden=v!=='vForm';
   $('back').hidden=v==='vHome';
@@ -769,6 +778,7 @@ function pickItem(e){const it=e.target.closest('.item');if(!it)return;const p=pe
 $('list').onclick=pickItem;
 $('posF').onclick=e=>{const b=e.target.closest('.pill');if(!b)return;posF=b.dataset.v;renderList()};$('qRes').onclick=pickItem;
 $('addBtn').onclick=()=>{const p=blank();const t=today();p.date=t.startsWith(year+'-'+pad(month))?t:`${year}-${pad(month)}-01`;openForm(p)};
+$('homeAdd').onclick=()=>{const p=blank();p.date=today();year=+p.date.slice(0,4);month=+p.date.slice(5,7);openForm(p)};
 $('back').onclick=async()=>{
   if($('vForm').classList.contains('on')){await save();await renderHome();if(month){renderList();show('vList')}else show('vHome')}
   else{month=null;await renderHome();show('vHome')}
