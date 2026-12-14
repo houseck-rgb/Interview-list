@@ -343,6 +343,22 @@ button.obj:focus-visible{outline:2px solid #a65320;outline-offset:2px;border-rad
 .modal{padding:62px 12px 24px}
 @media(max-width:520px){.hero{grid-template-columns:1.2fr .8fr}.hero h2{font-size:24px}.obj{height:150px;margin:0}}
 @media(max-width:420px){header.top{padding-left:14px}.eb{font-size:8.5px}.hbtn{padding:9px 12px;font-size:13.5px}.view{padding-left:10px;padding-right:10px}.row,.blk,.chk{padding:10px 14px}.row label{width:86px;font-size:14px}.row input{font-size:16px}.pill{font-size:13.5px;padding:7px 12px}.lv{font-size:11.5px}.chk b{font-size:14.5px}.chk span{font-size:12px}.opt b{font-size:14.5px}}
+.tag.tby{background:#fff;color:#2f6b4f;border:1px solid #8fc0a6}
+.tag.tnew{background:#2f6b4f;color:#fff}
+.tag.tsent{background:#2f6b4f;color:#fff}
+.tag.tunsent{background:#fff;color:#ad551c;border:1px solid #e0b48e}
+.ask{position:fixed;inset:0;z-index:50;background:#2e1f1570;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px}
+.ask.on{display:flex}
+.askp{width:100%;max-width:380px;background:#fff;border-radius:14px;padding:22px 20px 16px;box-shadow:0 20px 60px #0004;text-align:center}
+.aski{width:52px;height:52px;margin:0 auto 10px;border-radius:50%;background:#fde8e2;color:#c0392b;font-size:28px;font-weight:900;display:grid;place-items:center}
+.askp h3{margin:0 0 8px;font-size:19px;color:#382a20}
+#askM{font-size:14px;color:#6b5a48;line-height:1.6;text-align:left;max-height:40vh;overflow:auto}
+#askM .nm{margin:8px 0 0;padding:8px 10px;background:#faf6ef;border-radius:8px;font-size:13px}
+#askM .safe{margin-top:8px;font-size:12.5px;color:#2f6b4f}
+.askb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.askb button{height:50px;border-radius:10px;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
+#askNo{border:1.5px solid #dcc9a8;background:#fff;color:#563c27}
+#askOk{border:0;background:#c0392b;color:#fff}
 </style>
 </head>
 <body class="home">
@@ -376,6 +392,14 @@ button.obj:focus-visible{outline:2px solid #a65320;outline-offset:2px;border-rad
       <button id="bkSave"><b>백업 파일 저장</b><span>이 폰에 파일로 보관</span></button>
       <button id="bkSend"><b>기기로 보내기</b><span>카톡 등으로 다른 폰에</span></button>
       <label><b>백업 불러오기</b><span>받은 백업 파일 열기</span><input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain"></label>
+    </div>
+    <button type="button" id="oldClr" style="width:100%;margin-top:8px;min-height:52px;border:1.5px solid #e0b9a8;border-radius:4px;background:#fffaf6;color:#a63a1f;font:inherit;cursor:pointer"><b style="font-size:14px">1년 지난 면접 정리</b><span id="oldInfo" style="display:block;font-size:11px;color:#9b8469"></span></button>
+  </div>
+  <div class="lbl">직 원 면 접 받 아 오 기</div>
+  <div class="card bk">
+    <p id="rcvInfo">① 카톡에서 직원이 보낸 면접 파일(.txt)을 눌러 저장 ② 아래 버튼 → 다운로드(아이폰은 '파일' 앱)에서 그 파일 선택 ③ 내 면접 리스트에 자동으로 합쳐져요.</p>
+    <div class="bkb" style="grid-template-columns:1fr">
+      <label style="background:linear-gradient(135deg,#3f8a64,#2f6b4f);border-color:#2f6b4f;color:#fff"><b style="font-size:15px">직원 면접 파일 열기</b><span style="color:#d9efe2">여러 개를 한 번에 골라도 돼요</span><input type="file" id="rcvFile" multiple></label>
     </div>
   </div>
   <div class="foot">INTERVIEW ATELIER <span>기준이 브랜드를 만든다.</span></div>
@@ -475,6 +499,7 @@ button.obj:focus-visible{outline:2px solid #a65320;outline-offset:2px;border-rad
   <div class="sheet" id="sheet"></div>
 </div>
 <div class="toast" id="toast"></div>
+<div class="ask" id="ask" role="alertdialog" aria-modal="true"><div class="askp"><div class="aski">!</div><h3 id="askT"></h3><div id="askM"></div><div class="askb"><button type="button" id="askNo">취소</button><button type="button" id="askOk">지우기</button></div></div></div>
 <div class="bigv" id="bigv" role="dialog" aria-label="크게 보기"><p class="en"></p><p class="ko"></p><div class="bb"><button type="button" id="bvSay">듣기</button><button type="button" id="bvClose">닫기</button></div></div>
 
 <script>
@@ -532,6 +557,11 @@ function shrink(file){
     im.src=u;
   });
 }
+function ask(title,html,okText='지우기'){return new Promise(ok=>{
+  $('askT').textContent=title;$('askM').innerHTML=html;$('askOk').textContent=okText;$('ask').classList.add('on');
+  const done=v=>{$('ask').classList.remove('on');$('askOk').onclick=$('askNo').onclick=$('ask').onclick=null;ok(v)};
+  $('askOk').onclick=()=>done(true);$('askNo').onclick=()=>done(false);$('ask').onclick=e=>{if(e.target.id==='ask')done(false)};
+  setTimeout(()=>$('askNo').focus(),50)})}
 const kb=b=>b&&b.size?Math.round(b.size/1024)+'KB':'';
 
 /* ---- 상태 ---- */
@@ -565,6 +595,7 @@ async function renderHome(){
     const isNow=year===now.getFullYear()&&m===now.getMonth()+1;
     return `<button class="mt${n?' has':''}${isNow?' now':''}" data-m="${m}"><span class="no">${pad(m)}</span><span class="ar">↗</span><span class="ic">${m}</span><b>${m}월</b><small>${n?'면접 '+n+'명':'면접 없음'}</small></button>`}).join('');
   renderSearch();bkInfo();
+  const nw=people.filter(p=>p.inbox).length;$('rcvInfo').innerHTML=nw?`<b style="color:#2f6b4f">새로 받은 직원 면접 ${nw}명</b> — 해당 달에서 '새로 받음' 표시를 눌러 확인하세요.`:"① 카톡에서 직원이 보낸 면접 파일(.txt)을 눌러 저장 ② 아래 버튼 → 다운로드(아이폰은 '파일' 앱)에서 그 파일 선택 ③ 내 면접 리스트에 자동으로 합쳐져요.";
 }
 const TC={'홀':'th','주방':'tk','홀·주방':'thk','매장 대기':'tw','보류':'tx'};
 function tags(p){
@@ -573,6 +604,8 @@ function tags(p){
   if(p.status==='매장 대기'||p.status==='보류')t.push(`<span class="tag ${TC[p.status]}">${esc(p.status)}</span>`);
   if(p.store)t.push(`<span class="tag ts">${esc(p.store)}</span>`);
   for(const v of p.attitude||[])if(v!=='태도 좋음')t.push(`<span class="tag tg">${esc(v)}</span>`);
+  if(p.inbox)t.push(`<span class="tag tnew">새로 받음</span>`);
+  if(p.by)t.push(`<span class="tag tby">직원 ${esc(p.by)}</span>`);
   return t.join('');
 }
 function itemHTML(p){
@@ -668,7 +701,7 @@ function rows(p,kind='면접'){
     [REF,''],
     ['근무시간 한도',p.permitHours&&`주 ${p.permitHours}시간`],['퍼밋 만료일',p.permitExp],['학교 가는 요일',daysOf(p).join(', ')],
     ['언어 소통',lang],['면접 태도',(p.attitude||[]).join(', ')],['경력',[p.industry,p.stage].filter(Boolean).join(' · ')],
-    ['근무 조건',condOf(p)],['짧은 메모',p.note],['메모',p.memo]
+    ['근무 조건',condOf(p)],['짧은 메모',p.note],['메모',p.memo],['면접 본 직원',p.by]
   ];
 }
 const TITLE={'면접':'면접 정보','입사 대기':'입사 대기 · 면접 정보','입사':'입사 정보'};
@@ -710,7 +743,7 @@ function drawSheet(){
     const a=document.createElement('a');a.href=`mailto:?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(shareText(p,kind)+'\n\n※ 서류 사진은 따로 첨부해 주세요.')}`;a.click();
   };
   if(saved)$('doDel').onclick=async e=>{
-    const b=e.currentTarget;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='한 번 더 누르면 삭제돼요';return}
+    if(!await ask('이 면접을 지울까요?',`<b>${esc(p.name||'(이름 없음)')}</b>${p.store?' · '+esc(p.store):''} · 면접일 ${esc(p.date)}<br>지우면 이 폰에서 사라져요. 백업 파일에 있으면 다시 불러올 수 있어요.`))return;
     await del(p.id);closeModal();toast('삭제했어요');await renderHome();renderList();show('vList');
   };
 }
@@ -774,7 +807,7 @@ $('months').onclick=e=>{
   const fast=matchMedia('(prefers-reduced-motion: reduce)').matches;
   setTimeout(()=>{b.classList.remove('spark');month=+b.dataset.m;renderList();show('vList');going=false},fast?0:600);
 };
-function pickItem(e){const it=e.target.closest('.item');if(!it)return;const p=people.find(x=>x.id===it.dataset.id);if(!p)return;year=+p.date.slice(0,4);month=+p.date.slice(5,7);openForm({...p,img:{...p.img},lang:{...p.lang},checks:{...p.checks},school:[...p.school],attitude:[...(p.attitude||[])]})}
+function pickItem(e){const it=e.target.closest('.item');if(!it)return;const p=people.find(x=>x.id===it.dataset.id);if(!p)return;if(p.inbox){p.inbox=false;put({...p}).catch(()=>{})}year=+p.date.slice(0,4);month=+p.date.slice(5,7);openForm({...p,img:{...p.img},lang:{...p.lang},checks:{...p.checks},school:[...p.school],attitude:[...(p.attitude||[])]})}
 $('list').onclick=pickItem;
 $('posF').onclick=e=>{const b=e.target.closest('.pill');if(!b)return;posF=b.dataset.v;renderList()};$('qRes').onclick=pickItem;
 $('addBtn').onclick=()=>{const p=blank();const t=today();p.date=t.startsWith(year+'-'+pad(month))?t:`${year}-${pad(month)}-01`;openForm(p)};
@@ -874,6 +907,18 @@ $('bigv').onclick=e=>{if(e.target.id==='bigv')$('bigv').classList.remove('on')};
 const LB='cw-interview-lastbackup';
 const getLB=()=>{try{return +localStorage.getItem(LB)||0}catch{return 0}};
 const setLB=()=>{try{localStorage.setItem(LB,String(Date.now()))}catch{}};
+const cutDate=()=>{const d=new Date();d.setFullYear(d.getFullYear()-1);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const oldList=()=>people.filter(p=>p.date&&p.date<cutDate());
+function oldInfo(){const n=oldList().length;$('oldInfo').textContent=n?`면접일이 ${cutDate().replace(/-/g,'.')} 이전인 ${n}명 · 백업한 뒤 지울 수 있어요`:'1년 지난 면접이 없어요';$('oldClr').disabled=!n;$('oldClr').style.opacity=n?'1':'.55'}
+$('oldClr').onclick=async()=>{
+  const b=$('oldClr'),L=oldList();if(!L.length)return;
+  if(Date.now()-getLB()>3*3600e3){toast('먼저 위에서 백업 파일을 저장해 주세요');b.animate&&b.animate([{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'none'}],{duration:250});return}
+  const lb=new Date(getLB()),S=[...L].sort((a,c)=>a.date.localeCompare(c.date));
+  const names=S.slice(0,12).map(p=>`${esc(p.name||'(이름 없음)')} <span style="color:#9b8469">${esc(p.date)}</span>`).join('<br>')+(S.length>12?`<br>… 외 ${S.length-12}명`:'');
+  if(!await ask(`1년 지난 면접 ${L.length}명을 지울까요?`,`면접일이 <b>${cutDate().replace(/-/g,'.')} 이전</b>인 기록만 지워요. 최근 1년 기록은 그대로 남아요.<div class="nm">${names}</div><div class="safe">✓ 백업 저장됨 ${lb.getMonth()+1}/${lb.getDate()} ${pad(lb.getHours())}:${pad(lb.getMinutes())} — 필요하면 '백업 불러오기'로 되살릴 수 있어요.</div>`,`${L.length}명 지우기`))return;
+  for(const p of L)await del(p.id);
+  await renderHome();toast(`${L.length}명을 정리했어요 · 백업 파일에는 남아 있어요`);
+};
 function bkInfo(){
   const n=people.length,lb=getLB(),el=$('bkInfo');
   const d=lb?new Date(lb):null;
@@ -881,6 +926,7 @@ function bkInfo(){
   const old=n&&(!lb||Date.now()-lb>7*864e5);
   el.textContent=`저장된 면접 ${n}명 · 마지막 백업 ${txt}`+(old?' · 백업해 두세요!':'');
   el.classList.toggle('warn',!!old);
+  oldInfo();
 }
 const toData=b=>new Promise((ok,no)=>{if(typeof b==='string')return ok(b);const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
 async function toBlob(u){if(typeof u!=='string'||!u.startsWith('data:'))return null;return await (await fetch(u)).blob()}
@@ -888,7 +934,7 @@ async function makeBackup(){
   const list=await all(),out=[];
   for(const p of list){const img={};for(const [k,v] of Object.entries(p.img||{}))if(v)img[k]=await toData(v);out.push({...p,img})}
   const d=new Date(),stamp=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-  const name=`면접백업_${stamp}_${out.length}명.json`;
+  const name=`면접백업_${stamp}_${out.length}명.txt`;
   return {name,text:JSON.stringify({app:'cw-interview',v:1,at:Date.now(),count:out.length,people:out})};
 }
 function download(text,name){
@@ -908,31 +954,49 @@ $('bkSend').onclick=async()=>{
     download(text,name);setLB();bkInfo();toast('공유가 안 돼서 파일로 저장했어요');
   }catch(e){if(e.name!=='AbortError')toast('보내지 못했어요')}
 };
+async function importData(data){
+  if(data.app!=='cw-interview'||!Array.isArray(data.people))throw 0;
+  const staff=data.kind==='staff';
+  const have=new Map((await all()).map(p=>[p.id,p]));
+  let add=0,upd=0,skip=0;
+  for(const p of data.people){
+    if(!p||!p.id||!p.date)continue;
+    const ex=have.get(p.id);
+    if(ex&&(ex.updated||0)>=(p.updated||0)){skip++;continue}
+    const img={};for(const [k,v] of Object.entries(p.img||{})){const b=await toBlob(v);if(b)img[k]=b}
+    await put({...blank(),...p,img,...(staff?{inbox:true}:{})});ex?upd++:add++;
+  }
+  return {add,upd,skip,staff};
+}
 $('bkFile').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   try{
-    const data=JSON.parse(await f.text());
-    if(data.app!=='cw-interview'||!Array.isArray(data.people))throw 0;
-    const have=new Map((await all()).map(p=>[p.id,p]));
-    let add=0,upd=0,skip=0;
-    for(const p of data.people){
-      if(!p||!p.id||!p.date)continue;
-      const ex=have.get(p.id);
-      if(ex&&(ex.updated||0)>(p.updated||0)){skip++;continue}
-      const img={};for(const [k,v] of Object.entries(p.img||{})){const b=await toBlob(v);if(b)img[k]=b}
-      await put({...blank(),...p,img});ex?upd++:add++;
-    }
+    const r=await importData(JSON.parse(await f.text()));
     await renderHome();
-    toast(`불러오기 완료 · 새로 ${add}명, 갱신 ${upd}명`+(skip?`, 최신 유지 ${skip}명`:''));
+    toast(`불러오기 완료 · 새로 ${r.add}명, 갱신 ${r.upd}명`+(r.skip?`, 그대로 ${r.skip}명`:''));
   }catch{toast('면접 백업 파일이 아니에요')}
+};
+$('rcvFile').onchange=async e=>{
+  const fs=[...e.target.files];e.target.value='';if(!fs.length)return;
+  let add=0,upd=0,skip=0,bad=0,last=null;
+  for(const f of fs){try{const d=JSON.parse(await f.text());const r=await importData(d);add+=r.add;upd+=r.upd;skip+=r.skip;if(d.people&&d.people[0])last=d.people[0]}catch{bad++}}
+  await renderHome();
+  if(!add&&!upd&&!skip){toast('면접 파일이 아니에요');return}
+  if(!add&&!upd){toast(`이미 받은 면접이에요 (${skip}명)`);return}
+  toast(`직원 면접 받기 · 새로 ${add}명`+(upd?`, 수정 ${upd}명`:'')+(skip?`, 이미 있음 ${skip}명`:'')+(bad?`, 못 읽음 ${bad}개`:''));
+  if(fs.length===1&&last&&(add||upd)){year=+last.date.slice(0,4);month=+last.date.slice(5,7);renderList();show('vList')}
 };
 $('hShare').onclick=async()=>{await save();kind=defKind(cur);doShare(cur)};
 $('mx').onclick=closeModal;
 $('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
-addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if($('ask').classList.contains('on'))$('askNo').click();else closeModal()}});
 addEventListener('pagehide',()=>{if(cur&&$('vForm').classList.contains('on'))save()});
 
 buildForm();
+
+/* 소스 보호(가벼운 차단) */
+document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
+document.addEventListener('keydown',e=>{const k=(e.key||'').toLowerCase();if(e.key==='F12'||((e.ctrlKey||e.metaKey)&&(k==='u'||k==='s'))||((e.ctrlKey||e.metaKey)&&e.shiftKey&&(k==='i'||k==='j'||k==='c')))e.preventDefault()});
 openDB().then(renderHome).catch(()=>toast('이 브라우저는 저장이 안 돼요'));
 }
 </script>
