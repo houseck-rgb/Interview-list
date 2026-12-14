@@ -364,8 +364,11 @@ body.formv{background:#fbfbf9!important}
 body.formv header.top{background:#ffffffef;border-bottom:1px solid #eee7dc}
 #vForm .card{background:#fff;border:1px solid #ece6db;box-shadow:0 2px 10px #0000000a}
 #vForm .row,#vForm .blk,#vForm .chk,#vForm .lang+.lang{border-color:#f0ebe2}
-#vForm .pill,#vForm .lv,#vForm .opt,#vForm .box{background:#fff;border-color:#e6ddcf}
+#vForm .pill:not(.on),#vForm .lv:not(.on),#vForm .opt:not(.on),#vForm .chk:not(.on) .box{background:#fff;border-color:#e6ddcf}
 #vForm .opt.on{background:#fff6ec}
+/* 선택 표시: 반짝이·금속 효과 없이 눈 편한 단색 */
+#vForm .pill.on,#vForm .pills.gold .pill.on,#vForm .pills.st .pill.on,#vForm .pills.pos .pill.on,#vForm .pills.at .pill.on,#vForm .lv.on,#vForm .chk.on .box{background:#b65a1f!important;border-color:#b65a1f!important;color:#fff!important;text-shadow:none!important;box-shadow:none!important;font-weight:700}
+#vForm .pill,#vForm .lv{color:#5e4a38}
 #vForm .ph{background-color:#faf8f4;border-color:#e2d8c8}
 body.formv .bar{background:#ffffffef;border-top:1px solid #eee7dc}
 body.formv .b1{background:#fff;border-color:#e6ddcf}
@@ -499,6 +502,7 @@ body.formv .b1{background:#fff;border-color:#e6ddcf}
 
   <div class="lbl">메 모</div>
   <div class="card"><div class="row"><textarea id="f_memo" placeholder="면접 특이사항"></textarea></div></div>
+  <button type="button" id="formDel" hidden style="width:100%;margin:18px 0 6px;height:50px;border:1.5px solid #e8b4a6;border-radius:8px;background:#fff;color:#c0392b;font:inherit;font-size:15px;font-weight:800;cursor:pointer">🗑 이 면접 삭제 (연습·잘못 입력한 것)</button>
 </section>
 
 <div class="bar" id="bar">
@@ -683,7 +687,7 @@ function paint(){
 function read(){
   Object.assign(cur,{date:$('f_date').value,note:$('f_note').value.trim(),name:$('f_name').value.trim(),phone:$('f_phone').value.trim(),reg:$('f_reg').value.trim(),email:$('f_email').value.trim(),bank:$('f_bank').value.trim(),acct:$('f_acct').value.trim(),holder:$('f_holder').value.trim(),joinDate:$('f_join').value,avail:$('f_avail').value.trim(),permitHours:$('f_ph').value,permitExp:$('f_pexp').value,addr:$('f_addr').value.trim(),memo:$('f_memo').value.trim()});
 }
-function openForm(p){cur=p;fill();$('fromStaff').hidden=!String(p.id||'').startsWith('s');show('vForm')}
+function openForm(p){cur=p;fill();$('formDel').hidden=!people.some(x=>x.id===p.id);$('fromStaff').hidden=!String(p.id||'').startsWith('s');show('vForm')}
 
 /* 자동 저장 */
 function later(){clearTimeout(timer);timer=setTimeout(save,500)}
@@ -694,7 +698,7 @@ async function save(){
   try{
     await put({...cur,img:{...cur.img},lang:{...cur.lang},checks:{...cur.checks},school:[...cur.school],attitude:[...(cur.attitude||[])]});
     people=await all();year=+cur.date.slice(0,4);month=+cur.date.slice(5,7);
-    $('st').textContent='저장됨 ✓';return true;
+    $('st').textContent='저장됨 ✓';$('formDel').hidden=false;return true;
   }catch{toast('저장 공간이 부족해요');return false}
 }
 
@@ -870,6 +874,12 @@ $('saveBtn').onclick=async()=>{
   if(await save()){const b=$('saveBtn');b.textContent='저장됨 ✓';b.classList.add('done');setTimeout(()=>{b.textContent='저장';b.classList.remove('done')},1600);toast(`${month}월 면접에 저장했어요`)}
 };
 $('pvBtn').onclick=preview;
+$('formDel').onclick=async()=>{
+  read();const p=cur;
+  if(!await ask('이 면접을 지울까요?',`<b>${esc(p.name||'(이름 없음)')}</b>${p.store?' · '+esc(p.store):''} · 면접일 ${esc(p.date)}<br>지우면 이 폰에서 사라져요. 백업 파일에 있으면 다시 불러올 수 있어요.`))return;
+  clearTimeout(timer);await del(p.id);await renderHome();toast('삭제했어요');
+  if(month){renderList();show('vList')}else show('vHome');
+};
 
 /* ---- 면접 영어 문장 ---- */
 const ENG=[
@@ -1017,7 +1027,7 @@ $('rcvFile').onchange=async e=>{
   toast(`직원 면접 받기 · 새로 ${add}명`+(upd?`, 수정 ${upd}명`:'')+(skip?`, 이미 있음 ${skip}명`:'')+(bad?`, 못 읽음 ${bad}개`:''));
   if(fs.length===1&&last&&(add||upd)){year=+last.date.slice(0,4);month=+last.date.slice(5,7);renderList();show('vList')}
 };
-$('hShare').onclick=async()=>{await save();kind=defKind(cur);doShare(cur)};
+$('hShare').onclick=async()=>{await save();kind=defKind(cur);shareTextOnly(cur)};
 $('mx').onclick=closeModal;
 $('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
 addEventListener('keydown',e=>{if(e.key==='Escape'){if($('ask').classList.contains('on'))$('askNo').click();else closeModal()}});
