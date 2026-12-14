@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#fbfbf9">
 <title>면접 정보</title>
 <style>
 :root{--bg:#f4f3ef;--card:#fff;--ink:#1c1c1a;--mute:#a19e95;--line:#e8e5dc;--gold:#b8952f;--dark:#1c1c1a}
@@ -359,6 +359,21 @@ button.obj:focus-visible{outline:2px solid #a65320;outline-offset:2px;border-rad
 .askb button{height:50px;border-radius:10px;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
 #askNo{border:1.5px solid #dcc9a8;background:#fff;color:#563c27}
 #askOk{border:0;background:#c0392b;color:#fff}
+/* ── 흰색 화면 ── */
+body{background:#fbfbf9!important}
+header.top{background:#ffffffef;border-bottom:1px solid #eee7dc}
+.card{background:#fff;border:1px solid #ece6db;box-shadow:0 2px 10px #0000000a}
+.row,.blk,.chk,.item,.lang+.lang,.sheet td{border-color:#f0ebe2}
+.mt{background:#fff;border:1px solid #ece6db;box-shadow:0 2px 10px #0000000a}
+.pill,.lv,.opt,.box,.say,.search,.yr button,.bkb button,.bkb label,.kind button,.share.ghost,.b1{background:#fff;border-color:#e6ddcf}
+.bkb button:first-child{background:linear-gradient(135deg,#ce7d39,#ae541f 70%,#944117)}
+.ph{background-color:#faf8f4;border-color:#e2d8c8}
+.bar{background:#ffffffef;border-top:1px solid #eee7dc}
+.sheet{background:#fff;border:1px solid #ece6db}
+.modal{background:#1c1c1a40}
+.bigv{background:#fff}
+.opt.on{background:#fff6ec}
+.av{background-color:#f6f1e8}
 </style>
 </head>
 <body class="home">
@@ -397,9 +412,10 @@ button.obj:focus-visible{outline:2px solid #a65320;outline-offset:2px;border-rad
   </div>
   <div class="lbl">직 원 면 접 받 아 오 기</div>
   <div class="card bk">
-    <p id="rcvInfo">① 카톡에서 직원이 보낸 면접 파일(.txt)을 눌러 저장 ② 아래 버튼 → 다운로드(아이폰은 '파일' 앱)에서 그 파일 선택 ③ 내 면접 리스트에 자동으로 합쳐져요.</p>
-    <div class="bkb" style="grid-template-columns:1fr">
-      <label style="background:linear-gradient(135deg,#3f8a64,#2f6b4f);border-color:#2f6b4f;color:#fff"><b style="font-size:15px">직원 면접 파일 열기</b><span style="color:#d9efe2">여러 개를 한 번에 골라도 돼요</span><input type="file" id="rcvFile" multiple></label>
+    <p id="rcvInfo">① 카톡에서 직원이 보낸 [면접 정보] 글을 길게 눌러 '복사' ② 아래 '카톡 글 붙여넣기' ③ 내 면접 리스트에 자동으로 합쳐져요. 등록증 사진은 카톡 사진을 저장해 그 면접의 사진 칸에 넣어 주세요.</p>
+    <div class="bkb" style="grid-template-columns:1fr 1fr">
+      <button type="button" id="rcvPaste" style="background:linear-gradient(135deg,#3f8a64,#2f6b4f);border-color:#2f6b4f;color:#fff"><b style="font-size:15px">카톡 글 붙여넣기</b><span style="color:#d9efe2">복사한 면접 글로 받기</span></button>
+      <label><b>면접 파일 열기</b><span>예전 방식(.txt 파일)</span><input type="file" id="rcvFile" multiple></label>
     </div>
   </div>
   <div class="foot">INTERVIEW ATELIER <span>기준이 브랜드를 만든다.</span></div>
@@ -424,6 +440,7 @@ button.obj:focus-visible{outline:2px solid #a65320;outline-offset:2px;border-rad
       <button type="button" class="nav" id="engNext" aria-label="다음 문장">›</button>
     </div>
   </div>
+  <div id="fromStaff" hidden style="margin:12px 0 0;padding:11px 14px;border-radius:6px;background:#eaf5ef;border:1px solid #9fcfb5;color:#2f6b4f;font-size:13.5px;line-height:1.5"><b>직원에게 받은 면접이에요.</b><br>잘못 적힌 곳은 그 칸을 눌러 바로 고치면 돼요. 고친 내용은 자동 저장되고, 같은 파일을 다시 받아도 덮어쓰지 않아요.</div>
   <div class="lbl">면 접 일</div>
   <div class="card"><div class="row"><label for="f_date">날짜</label><input type="date" id="f_date"></div>
     <div class="row"><label for="f_note">짧은 메모</label><input id="f_note" maxlength="40" placeholder="예) 성실해 보임 · 다음 주 출근 가능"></div></div>
@@ -433,6 +450,7 @@ button.obj:focus-visible{outline:2px solid #a65320;outline-offset:2px;border-rad
     <div class="blk"><h4>매장 선택</h4><div class="pills" data-pick="store"></div></div>
     <div class="blk"><h4>가능한 포지션</h4><div class="pills pos" data-pick="position"></div></div>
     <div class="blk"><h4>진행 상태</h4><div class="pills st" data-pick="status"></div></div>
+    <div class="row"><label for="f_avail">출근 가능</label><input id="f_avail" placeholder="예) 12/20(금)부터 · 월 화 수"></div>
     <div class="row"><label for="f_join">입사일</label><input type="date" id="f_join"></div>
   </div>
 
@@ -499,6 +517,7 @@ button.obj:focus-visible{outline:2px solid #a65320;outline-offset:2px;border-rad
   <div class="sheet" id="sheet"></div>
 </div>
 <div class="toast" id="toast"></div>
+<div class="ask" id="pasteBox"><div class="askp" style="text-align:left"><h3 style="text-align:center">카톡 글 붙여넣기</h3><div style="font-size:13px;color:#6b5a48;margin-bottom:8px">카톡에서 [면접 정보] 글을 길게 눌러 복사한 뒤, 아래 칸을 길게 눌러 붙여넣기 하세요. 여러 개를 이어 붙여도 돼요.</div><textarea id="pasteTa" rows="7" style="width:100%;border:1.5px solid #dcc9a8;border-radius:8px;padding:10px;font:inherit;font-size:14px;resize:vertical"></textarea><div class="askb"><button type="button" id="pasteNo" style="border:1.5px solid #dcc9a8;background:#fff;color:#563c27">닫기</button><button type="button" id="pasteOk" style="border:0;background:#2f6b4f;color:#fff">받기</button></div></div></div>
 <div class="ask" id="ask" role="alertdialog" aria-modal="true"><div class="askp"><div class="aski">!</div><h3 id="askT"></h3><div id="askM"></div><div class="askb"><button type="button" id="askNo">취소</button><button type="button" id="askOk">지우기</button></div></div></div>
 <div class="bigv" id="bigv" role="dialog" aria-label="크게 보기"><p class="en"></p><p class="ko"></p><div class="bb"><button type="button" id="bvSay">듣기</button><button type="button" id="bvClose">닫기</button></div></div>
 
@@ -518,7 +537,7 @@ const ATT=['태도 좋음','불안정해 보임','집중을 못함'];
 const DAYS=['월','화','수','목','금','토','일'];
 const LANG=[['listen','듣기'],['speak','말하기'],['read','읽기'],['write','쓰기']];
 const LV=['못함','아주조금함','조금함','잘함'];
-const CHECKS=[['c1','근무시간 전달 확인','정해진 근무시간을 숙지했습니다.'],['c2','휴게시간 전달 확인','휴게시간 규정을 숙지했습니다.'],['c3','휴무 조건 확인','연중무휴 운영. 고정 휴무 없음. 휴무는 직원들과 맞춰 조율.'],['c4','주 6일 근무 확인','경조사·급한 용무 시 1주일 전 전달 필수.'],['c5','근무시간 준수 확인','정시 출퇴근을 준수합니다.']];
+const CHECKS=[['c1','근무시간 전달 확인',''],['c2','휴게시간 전달 확인',''],['c3','휴무 조건 확인','연중무휴 운영. 고정 휴무 없음. 휴무는 직원들과 맞춰 조율. <b style="display:inline;font-size:inherit;color:#e8740c;font-weight:800">유학생은 다름.</b>'],['c4','주 6일 근무 확인','경조사·급한 용무 시 1주일 전 전달 필수.'],['c5','근무시간 준수 확인','지각하지 않습니다.']];
 const TAX=[['3.3% 소득세 신고','프리랜서·단기 비자 등'],['2대보험 신고','고용보험 + 산재보험'],['4대보험 신고','국민연금 + 건강보험 + 고용보험 + 산재보험']];
 
 /* ---- 저장소: IndexedDB (사진은 압축한 파일 그대로 저장) ---- */
@@ -566,7 +585,7 @@ const kb=b=>b&&b.size?Math.round(b.size/1024)+'KB':'';
 
 /* ---- 상태 ---- */
 let year=new Date().getFullYear(),month=null,cur=null,people=[],timer=null;
-const blank=()=>({id:'p'+Date.now(),date:'',name:'',phone:'',reg:'',img:{},industry:'',stage:'',addr:'',commute:'',school:[],permitHours:'',permitExp:'',note:'',email:'',bank:'',acct:'',holder:'',joinDate:'',attitude:[],store:'',position:'',status:'',lang:{},checks:{},tax:'',memo:''});
+const blank=()=>({id:'p'+Date.now(),date:'',name:'',phone:'',reg:'',img:{},industry:'',stage:'',addr:'',commute:'',school:[],permitHours:'',permitExp:'',note:'',email:'',bank:'',acct:'',holder:'',avail:'',joinDate:'',attitude:[],store:'',position:'',status:'',lang:{},checks:{},tax:'',memo:''});
 
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)}
 
@@ -595,7 +614,7 @@ async function renderHome(){
     const isNow=year===now.getFullYear()&&m===now.getMonth()+1;
     return `<button class="mt${n?' has':''}${isNow?' now':''}" data-m="${m}"><span class="no">${pad(m)}</span><span class="ar">↗</span><span class="ic">${m}</span><b>${m}월</b><small>${n?'면접 '+n+'명':'면접 없음'}</small></button>`}).join('');
   renderSearch();bkInfo();
-  const nw=people.filter(p=>p.inbox).length;$('rcvInfo').innerHTML=nw?`<b style="color:#2f6b4f">새로 받은 직원 면접 ${nw}명</b> — 해당 달에서 '새로 받음' 표시를 눌러 확인하세요.`:"① 카톡에서 직원이 보낸 면접 파일(.txt)을 눌러 저장 ② 아래 버튼 → 다운로드(아이폰은 '파일' 앱)에서 그 파일 선택 ③ 내 면접 리스트에 자동으로 합쳐져요.";
+  const nw=people.filter(p=>p.inbox).length;$('rcvInfo').innerHTML=nw?`<b style="color:#2f6b4f">새로 받은 직원 면접 ${nw}명</b> — 해당 달에서 '새로 받음' 표시를 눌러 확인하세요.`:"① 카톡에서 직원이 보낸 [면접 정보] 글을 길게 눌러 '복사' ② 아래 '카톡 글 붙여넣기' ③ 내 면접 리스트에 자동으로 합쳐져요. 등록증 사진은 카톡 사진을 저장해 그 면접의 사진 칸에 넣어 주세요.";
 }
 const TC={'홀':'th','주방':'tk','홀·주방':'thk','매장 대기':'tw','보류':'tx'};
 function tags(p){
@@ -610,7 +629,7 @@ function tags(p){
 }
 function itemHTML(p){
   const img=urlOf(p.img.rf||p.img.p1);
-  return `<div class="item" data-id="${esc(p.id)}"><div class="av" style="${img?`background-image:url(${img})`:''}">${img?'':esc((p.name||'?')[0])}</div><div class="t"><b>${esc(p.name||'(이름 없음)')}${tags(p)}</b><span>${esc(p.date)} · ${esc(p.phone||'연락처 없음')}</span>${p.note?`<em class="nt">${esc(p.note)}</em>`:''}</div><span style="color:#c6c3ba;font-size:22px">›</span></div>`;
+  return `<div class="item" data-id="${esc(p.id)}"><div class="av" style="${img?`background-image:url(${img})`:''}">${img?'':esc((p.name||'?')[0])}</div><div class="t"><b>${esc(p.name||'(이름 없음)')}${tags(p)}</b><span>${esc(p.date)} · ${esc(p.phone||'연락처 없음')}</span>${p.avail||p.note?`<em class="nt">${esc([p.avail&&'출근 '+p.avail,p.note].filter(Boolean).join(' · '))}</em>`:''}</div><span style="color:#c6c3ba;font-size:22px">›</span></div>`;
 }
 function renderSearch(){
   const q=$('q').value.trim();
@@ -640,18 +659,18 @@ function renderList(){
 const DOC='<svg viewBox="0 0 38 46"><defs><linearGradient id="dg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d9d6ea"/></linearGradient></defs><path d="M2 2h24l10 10v32H2z" fill="url(#dg)" stroke="#8a8798" stroke-width="1.5"/><path d="M26 2v10h10" fill="#eceaf4" stroke="#8a8798" stroke-width="1.5"/><path d="M7 9h12M7 16h24M7 20h24M7 24h24M7 28h24M7 32h20M7 38h8" stroke="#55536a" stroke-width="1.3"/></svg>';
 function buildForm(){
   document.querySelectorAll('.photos').forEach(box=>{
-    box.innerHTML=PHOTOS[box.dataset.set].map(([k,t])=>`<label class="ph" data-k="${k}">${DOC}<span>${t}</span><input type="file" accept="image/*" capture="environment"><button type="button" class="rm" aria-label="사진 지우기">×</button></label>`).join('');
+    box.innerHTML=PHOTOS[box.dataset.set].map(([k,t])=>`<label class="ph" data-k="${k}">${DOC}<span>${t}</span><input type="file" accept="image/*"><button type="button" class="rm" aria-label="사진 지우기">×</button></label>`).join('');
   });
   document.querySelectorAll('[data-pick]').forEach(b=>{b.innerHTML=PICK[b.dataset.pick].map(v=>`<button type="button" class="pill" data-v="${v}">${v}</button>`).join('')});
   $('att').innerHTML=ATT.map(v=>`<button type="button" class="pill" data-v="${v}">${v}</button>`).join('');
   $('days').innerHTML=DAYS.map(d=>`<button type="button" class="pill" data-v="${d}">${d}</button>`).join('');
   $('lang').innerHTML=LANG.map(([k,t])=>`<div class="lang" data-k="${k}"><b>${t}</b><div class="lvs">${LV.map(l=>`<button type="button" class="lv" data-v="${l}">${l}</button>`).join('')}</div></div>`).join('');
-  $('checks').innerHTML=CHECKS.map(([k,t,d])=>`<div class="chk" data-k="${k}" role="checkbox" tabindex="0"><span class="box">✓</span><div><b>${t}</b><span>${d}</span></div></div>`).join('');
+  $('checks').innerHTML=CHECKS.map(([k,t,d])=>`<div class="chk" data-k="${k}" role="checkbox" tabindex="0"><span class="box">✓</span><div><b>${t}</b>${d?`<span>${d}</span>`:''}</div></div>`).join('');
   $('tax').innerHTML=TAX.map(([t,d])=>`<button type="button" class="opt" data-v="${t}"><b>${t}</b><span>${d}</span></button>`).join('');
 }
 function fill(){
   const p=cur;
-  $('f_date').value=p.date;$('f_note').value=p.note||'';$('f_name').value=p.name;$('f_phone').value=p.phone;$('f_reg').value=p.reg;$('f_email').value=p.email||'';$('f_bank').value=p.bank||'';$('f_acct').value=p.acct||'';$('f_holder').value=p.holder||'';$('f_join').value=p.joinDate||'';
+  $('f_date').value=p.date;$('f_note').value=p.note||'';$('f_name').value=p.name;$('f_phone').value=p.phone;$('f_reg').value=p.reg;$('f_email').value=p.email||'';$('f_bank').value=p.bank||'';$('f_acct').value=p.acct||'';$('f_holder').value=p.holder||'';$('f_join').value=p.joinDate||'';$('f_avail').value=p.avail||'';
   $('f_ph').value=p.permitHours;$('f_pexp').value=p.permitExp;$('f_addr').value=p.addr;$('f_memo').value=p.memo;
   paint();
 }
@@ -666,9 +685,9 @@ function paint(){
   $('tax').querySelectorAll('.opt').forEach(x=>x.classList.toggle('on',p.tax===x.dataset.v));
 }
 function read(){
-  Object.assign(cur,{date:$('f_date').value,note:$('f_note').value.trim(),name:$('f_name').value.trim(),phone:$('f_phone').value.trim(),reg:$('f_reg').value.trim(),email:$('f_email').value.trim(),bank:$('f_bank').value.trim(),acct:$('f_acct').value.trim(),holder:$('f_holder').value.trim(),joinDate:$('f_join').value,permitHours:$('f_ph').value,permitExp:$('f_pexp').value,addr:$('f_addr').value.trim(),memo:$('f_memo').value.trim()});
+  Object.assign(cur,{date:$('f_date').value,note:$('f_note').value.trim(),name:$('f_name').value.trim(),phone:$('f_phone').value.trim(),reg:$('f_reg').value.trim(),email:$('f_email').value.trim(),bank:$('f_bank').value.trim(),acct:$('f_acct').value.trim(),holder:$('f_holder').value.trim(),joinDate:$('f_join').value,avail:$('f_avail').value.trim(),permitHours:$('f_ph').value,permitExp:$('f_pexp').value,addr:$('f_addr').value.trim(),memo:$('f_memo').value.trim()});
 }
-function openForm(p){cur=p;fill();show('vForm')}
+function openForm(p){cur=p;fill();$('fromStaff').hidden=!String(p.id||'').startsWith('s');show('vForm')}
 
 /* 자동 저장 */
 function later(){clearTimeout(timer);timer=setTimeout(save,500)}
@@ -696,7 +715,7 @@ function rows(p,kind='면접'){
   const lang=LANG.filter(([k])=>p.lang&&p.lang[k]).map(([k,t])=>`${t} ${p.lang[k]}`).join(' / ');
   return [
     ['매장',p.store&&p.store+' 매장'],['이름',p.name],['등록증번호',p.reg],['연락처',tel(p.phone)],['이메일',p.email||'미입력'],['계좌',acctOf(p)||'미입력'],
-    ['사는 곳',p.addr&&p.addr+(p.commute?` (출퇴근 ${p.commute})`:'')],['가능한 포지션',p.position],
+    ['사는 곳',p.addr&&p.addr+(p.commute?` (출퇴근 ${p.commute})`:'')],['가능한 포지션',p.position],['출근 가능',p.avail],
     ...(kind==='입사'?[['입사일',p.joinDate]]:kind==='입사 대기'?[['입사 예정일',p.joinDate]]:[['진행 상태',p.status]]),['세금/보험',p.tax],
     [REF,''],
     ['근무시간 한도',p.permitHours&&`주 ${p.permitHours}시간`],['퍼밋 만료일',p.permitExp],['학교 가는 요일',daysOf(p).join(', ')],
@@ -976,6 +995,22 @@ $('bkFile').onchange=async e=>{
     toast(`불러오기 완료 · 새로 ${r.add}명, 갱신 ${r.upd}명`+(r.skip?`, 그대로 ${r.skip}명`:''));
   }catch{toast('면접 백업 파일이 아니에요')}
 };
+function decCodes(t){const out=[];for(const m of String(t||'').matchAll(/#CWIV1:([A-Za-z0-9_-]+)/g)){try{let b=m[1].replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);out.push(JSON.parse(new TextDecoder().decode(u)))}catch{}}return out}
+async function rcvText(t){
+  const L=decCodes(t);if(!L.length){toast('면접 글이 아니에요 · [면접 정보] 글 전체를 복사해 주세요');return false}
+  const r=await importData({app:'cw-interview',v:1,kind:'staff',people:L});
+  await renderHome();
+  if(!r.add&&!r.upd){toast(`이미 받은 면접이에요 (${r.skip}명)`);return true}
+  toast(`직원 면접 받기 · 새로 ${r.add}명`+(r.upd?`, 수정 ${r.upd}명`:''));
+  if(L.length===1&&L[0].date){year=+L[0].date.slice(0,4);month=+L[0].date.slice(5,7);renderList();show('vList')}
+  return true;
+}
+$('rcvPaste').onclick=async()=>{
+  try{const t=await navigator.clipboard.readText();if(t&&t.includes('#CWIV1:')){await rcvText(t);return}}catch{}
+  $('pasteTa').value='';$('pasteBox').classList.add('on');setTimeout(()=>$('pasteTa').focus(),80);
+};
+$('pasteNo').onclick=()=>$('pasteBox').classList.remove('on');
+$('pasteOk').onclick=async()=>{if(await rcvText($('pasteTa').value))$('pasteBox').classList.remove('on')};
 $('rcvFile').onchange=async e=>{
   const fs=[...e.target.files];e.target.value='';if(!fs.length)return;
   let add=0,upd=0,skip=0,bad=0,last=null;
